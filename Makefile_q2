@@ -1,0 +1,40 @@
+CFLAGS = -std=c11 -Wall -Wextra
+LDFLAGS = -L.
+CC = gcc
+LDLIBS = -lrn
+
+.PHONY: librn clean all
+
+all: librn shipbattle
+
+shipbattle: shipbattle.o gameboard.o gameplay.o librn
+	$(CC) $(CFLAGS) -o shipbattle shipbattle.o gameboard.o gameplay.o $(LDFLAGS) $(LDLIBS)
+
+shipbattle.o: shipbattle.c gameplay.o
+	$(CC) $(CFLAGS) -o shipbattle.o -c shipbattle.c
+
+librn: librn.a librn.so
+
+gameboard.o: gameboard.c gameboard.h
+	$(CC) $(CFLAGS) -o gameboard.o -c gameboard.c
+
+gameplay.o: gameplay.c gameplay.h
+	$(CC) $(CFLAGS) -o gameplay.o -c gameplay.c
+
+#Static library
+rand_num_s.o: rand_num.c 
+	$(CC) $(CFLAGS) -c -D_DEFAULT_SOURCE -o rand_num_s.o rand_num.c
+
+librn.a: rand_num_s.o
+	ar -r -c -s librn.a rand_num_s.o
+
+#Dynamic library
+rand_num_d.o: rand_num.c
+	$(CC) $(CFLAGS) -c -D_DEFAULT_SOURCE -fpic -o rand_num_d.o rand_num.c
+
+librn.so: rand_num_d.o
+	$(CC) -shared -fpic -o librn.so rand_num_d.o
+
+#Clean
+clean:
+	rm -f *.o librn.a librn.so shipbattle
